@@ -1,0 +1,92 @@
+
+{
+  "hospitals": [
+    {
+      "id": "cm_001",
+      "name": "Pearl Hospital",
+      "address": "Boring Canal Road, Patna, Bihar",
+      "pincode": "800001",
+      "latitude": 25.6117,
+      "longitude": 85.1154,
+      "type": "private",
+      "listed_on_cm": true,
+      "discount_offer": 12,
+      "insurance_available": true,
+      "city": "Patna"
+    },
+    {
+      "id": "cm_002",
+      "name": "Medi Park Hospital",
+      "address": "Kankarbagh Main Road, Patna, Bihar",
+      "pincode": "800020",
+      "latitude": 25.5941,
+      "longitude": 85.1542,
+      "type": "private",
+      "listed_on_cm": true,
+      "discount_offer": 15,
+      "insurance_available": true,
+      "city": "Patna"
+    },
+    {
+      "id": "cm_003",
+      "name": "Nishant Memorial Hospital",
+      "address": "Rajendra Nagar, Patna, Bihar",
+      "pincode": "800016",
+      "latitude": 25.6110,
+      "longitude": 85.1515,
+      "type": "private",
+      "listed_on_cm": true,
+      "discount_offer": 10,
+      "insurance_available": true,
+      "city": "Patna"
+    },
+    {
+      "id": "pvt_001",
+      "name": "Oxygen Hospital",
+      "address": "Kankarbagh, Patna, Bihar",
+      "pincode": "800020",
+      "latitude": 25.6003,
+      "longitude": 85.1580,
+      "type": "private",
+      "listed_on_cm": false,
+      "insurance_available": true,
+      "city": "Patna"
+    },
+    {
+      "id": "pvt_002",
+      "name": "Medanta Hospital",
+      "address": "Patliputra Colony, Patna, Bihar",
+      "pincode": "800013",
+      "latitude": 25.6205,
+      "longitude": 85.1012,
+      "type": "private",
+      "listed_on_cm": false,
+      "insurance_available": true,
+      "city": "Patna"
+    },
+    {
+      "id": "gov_001",
+      "name": "Patna Medical College and Hospital (PMCH)",
+      "address": "Ashok Rajpath, Patna, Bihar",
+      "pincode": "800004",
+      "latitude": 25.6188,
+      "longitude": 85.1700,
+      "type": "gov",
+      "listed_on_cm": false,
+      "insurance_available": false,
+      "city": "Patna"
+    },
+    {
+      "id": "gov_002",
+      "name": "AIIMS Patna",
+      "address": "Phulwari Sharif, Patna, Bihar",
+      "pincode": "801507",
+      "latitude": 25.5616,
+      "longitude": 84.9915,
+      "type": "gov",
+      "listed_on_cm": false,
+      "insurance_available": false,
+      "city": "Patna"
+    }
+  ]
+}

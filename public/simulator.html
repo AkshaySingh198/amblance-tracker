@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chikitsa - Driver Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2196F3;
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+      margin-top: 0;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+    }
+
+    /* List of Trips */
+    .trip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .trip-item {
+      border: 1px solid var(--border);
+      background-color: rgba(255,255,255,0.03);
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .trip-item:hover, .trip-item.active {
+      border-color: var(--primary);
+      background-color: rgba(33, 150, 243, 0.1);
+    }
+
+    .trip-id {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .trip-endpoints {
+      font-size: 13px;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* Simulation Panel */
+    .sim-panel-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .info-block span {
+      display: block;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .info-val {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Controls */
+    .controls-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      height: 40px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #1e88e5;
+    }
+
+    .btn-secondary {
+      background-color: #e040fb;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d500f9;
+    }
+
+    .btn-danger {
+      background-color: #d32f2f;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #c62828;
+    }
+
+    .btn-warning {
+      background-color: #ff9100;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background-color: #ff8f00;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-row label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Logs console */
+    .console-logs {
+      background-color: #020617;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 11px;
+      padding: 12px;
+      height: 200px;
+      overflow-y: auto;
+      color: #38bdf8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-item {
+      line-height: 1.4;
+    }
+
+    .log-item.warn {
+      color: #fbbf24;
+    }
+
+    .log-item.success {
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align: center; margin-bottom: 24px;">🚑 Chikitsa Driver Location Simulator</h2>
+  
+  <div class="container">
+    <!-- Left Column: Trip Directory -->
+    <div class="panel">
+      <h3>Active Trips</h3>
+      <div id="trip-list-loading">Fetching trips...</div>
+      <div class="trip-list" id="trips-container"></div>
+    </div>
+
+    <!-- Right Column: Control Console -->
+    <div class="panel">
+      <h3>Simulation Controls</h3>
+      
+      <div id="empty-state" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+        Select an active trip from the left panel to begin simulating coordinates.
+      </div>
+
+      <div id="sim-content" class="sim-panel-content" style="display: none;">
+        <div class="info-grid">
+          <div class="info-block">
+            <span class="info-label">Trip ID</span>
+            <span class="info-val id-val" id="active-trip-id">--</span>
+          </div>
+          <div class="info-block">
+            <span class="info-label">Status</span>
+            <span class="info-val" id="active-trip-status" style="color: #4ade80;">Active</span>
+          </div>
+          <div class="info-block">
+            <span class="info-label">Origin</span>
+            <span class="info-val" id="active-trip-origin">--</span>
+          </div>
+          <div class="info-block">
+            <span class="info-label">Destination</span>
+            <span class="info-val" id="active-trip-dest">--</span>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <button class="btn btn-primary" id="btn-start-p1">Start Phase 1: Drive to Patient</button>
+          <button class="btn btn-secondary" id="btn-start-p2">Start Phase 2: Drive to Hospital</button>
+          <button class="btn btn-warning" id="btn-drift">⚠️ Simulate Off-Route Drift</button>
+          <button class="btn btn-danger" id="btn-stop">Stop / Reset</button>
+        </div>
+
+        <div class="slider-row">
+          <label for="speed-slider">
+            <span>Simulation Tick Speed</span>
+            <span id="speed-label">10s</span>
+          </label>
+          <input type="range" id="speed-slider" min="1" max="10" value="5" step="1">
+          <p style="font-size: 10px; color: var(--text-muted); margin: 2px 0 0 0;">
+            *Decrease duration for faster demonstration (default is 10s intervals as requested).
+          </p>
+        </div>
+
+        <div>
+          <span class="info-label">Live Simulation Log Console</span>
+          <div class="console-logs" id="console-logs">
+            <div class="log-item">Console ready...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load script -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="js/simulator.js"></script>
+</body>
+</html>

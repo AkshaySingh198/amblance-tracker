@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chikitsa - Live Tracking</title>
+  <!-- Outfit and Inter Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tracking.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Floating Status Overlay -->
+    <div class="tracking-top-bar">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE TRACKING</span>
+      </div>
+      <div class="eta-indicator">
+        <span class="eta-icon">⏰</span>
+        <span id="eta-text">4 min</span>
+      </div>
+      <div class="action-buttons">
+        <button class="small-circle-btn" title="Share Location">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+        </button>
+        <button class="small-circle-btn" id="re-center-btn" title="Re-center Map">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-container">
+      <div id="map"></div>
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Connecting to Live Location DB...</p>
+      </div>
+    </div>
+
+    <!-- Ads Container (shown in Phase 2 when map is toggled off) -->
+    <div id="ads-container" class="ads-container hidden">
+      
+      <div class="ads-carousel">
+        <div class="ad-slide active">
+          <div class="ad-icon">🩺</div>
+          <h4 class="ad-title">Full Body Health Checkup</h4>
+          <p class="ad-desc">Comprehensive diagnostics at home. Get 50% discount on tests using coupon <strong>CHIKITSA50</strong>.</p>
+          <a href="#" class="ad-action-btn" onclick="event.preventDefault();">Book Home Collection</a>
+        </div>
+        <div class="ad-slide">
+          <div class="ad-icon">🛡️</div>
+          <h4 class="ad-title">Chikitsa Care Plus</h4>
+          <p class="ad-desc">Unlimited online doctor consults, free generic medicine deliveries, and zero ambulance booking fees.</p>
+          <a href="#" class="ad-action-btn" onclick="event.preventDefault();">Upgrade for ₹99/mo</a>
+        </div>
+        <div class="ad-slide">
+          <div class="ad-icon">💊</div>
+          <h4 class="ad-title">Instant Pharmacy Delivery</h4>
+          <p class="ad-desc">Order prescription medicines directly through the app post-discharge. 15-minute express delivery.</p>
+          <a href="#" class="ad-action-btn" onclick="event.preventDefault();">Order Medicines</a>
+        </div>
+      </div>
+      <div class="carousel-dots">
+        <span class="dot active" data-slide="0"></span>
+        <span class="dot" data-slide="1"></span>
+        <span class="dot" data-slide="2"></span>
+      </div>
+    </div>
+
+    <!-- Notification / Trip Alerts Area -->
+    <div id="trip-alert-banner" class="alert-banner hidden">
+      <span id="alert-message">Ambulance is moving towards you.</span>
+    </div>
+
+    <!-- Bottom Driver Details Sheet -->
+    <div class="driver-details-sheet">
+      <!-- Drag handle indicator -->
+      <div class="sheet-drag-handle"></div>
+
+      <!-- Driver Main Info -->
+      <div class="driver-profile-row">
+        <div class="driver-avatar-wrapper">
+          <div class="driver-avatar">👤</div>
+        </div>
+        <div class="driver-meta">
+          <div class="driver-title-row">
+            <h3>Rajesh Kumar</h3>
+            <div class="driver-rating">
+              <span class="star">★</span>
+              <span>4.8</span>
+            </div>
+          </div>
+          <span class="driver-sub-title">Certified Paramedic • ALS Unit</span>
+          <span class="driver-staff-count">1 Paramedic + 1 EMT</span>
+        </div>
+        <div class="profile-actions">
+          <a href="#" class="action-circle-btn tel-btn" title="Call Driver">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          </a>
+          <a href="#" class="action-circle-btn chat-btn" title="Chat with Driver">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- OTP Card & Distance metrics -->
+      <div class="metrics-row">
+        <div class="metric-card otp-card">
+          <span class="metric-label">OTP</span>
+          <span class="otp-number">4 3 1 4</span>
+        </div>
+        <div class="metric-card distance-card">
+          <span class="metric-label">Distance</span>
+          <span class="metric-value" id="distance-text">XX KM</span>
+        </div>
+      </div>
+
+      <!-- Vehicle details plate -->
+      <div class="plate-row">
+        <div class="plate-number-card">
+          <span class="plate-label">Ambulance No.</span>
+          <span class="plate-value">DL 01 AM 2024</span>
+        </div>
+        <div class="verified-badge">
+          Verified
+        </div>
+      </div>
+
+      <!-- Cancel Booking (visible during Phase 1) -->
+      <div id="cancel-booking-container" class="dest-control-container">
+        <button id="cancel-booking-btn" class="track-hosp-btn" style="background-color: #ef4444; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);">Cancel Request</button>
+      </div>
+
+      <!-- Phase 2 Destination Tracking trigger -->
+      <div id="destination-tracking-control" class="dest-control-container hidden">
+        <p class="phase-info-text">The ambulance has arrived at your location.</p>
+        <button id="track-to-hospital-btn" class="track-hosp-btn">Track Journey to Hospital</button>
+      </div>
+
+      <!-- Map Toggle control button (visible during Phase 2) -->
+      <div id="map-toggle-control" class="dest-control-container hidden">
+        <button id="btn-toggle-map" class="track-hosp-btn" style="background-color: #ef4444;">Hide Map</button>
+        <button id="btn-change-dest" class="change-dest track-hosp-btn" style="margin-top: 8px; background-color: var(--primary-color);">Change Destination</button>
+      </div>
+
+      <!-- Destination Hospital Details Card -->
+      <div class="hospital-detail-card" style="margin-top: 12px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px;">
+        <img style="width: 20%;" src="media/hospital.gif" alt="gif">
+        <div style="flex: 1;">
+          <div style="font-size: 10px; font-weight: bold; color: var(--text-muted); text-transform: uppercase;" class="destination-name">Destination Hospital</div>
+          <div id="sheet-dest-name" style="font-size: 14px; font-weight: bold; margin-top: 2px; color: #ffffff;">--</div>
+          <div id="sheet-dest-address" style="font-size: 12px; color: var(--text-muted); margin-top: 1px;">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-journey-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3>Journey Completed</h3>
+        <p>You have safely arrived at <strong id="modal-dest-name">Hospital</strong>.</p>
+        <p class="fare-text">Total Fare: <strong id="modal-fare">₹450</strong></p>
+        
+        <div class="rating-section">
+          <p>Rate your journey:</p>
+          <div class="stars-row">
+            <span class="modal-star" data-rating="1">★</span>
+            <span class="modal-star" data-rating="2">★</span>
+            <span class="modal-star" data-rating="3">★</span>
+            <span class="modal-star" data-rating="4">★</span>
+            <span class="modal-star" data-rating="5">★</span>
+          </div>
+        </div>
+
+        <button id="confirm-close-btn" class="modal-confirm-btn">Confirm & Finish</button>
+      </div>
+    </div>
+
+    <!-- Journey Details JSON summary overlay -->
+    <div id="journey-summary-overlay" class="summary-overlay hidden">
+      <div class="summary-card">
+        <h4>Journey Summary (Saved in MongoDB)</h4>
+        <pre id="journey-json-output"></pre>
+        <button onclick="window.location.href='/'" class="return-home-btn">Return to Home</button>
+      </div>
+    </div>
+
+    <!-- Change Destination Modal -->
+    <div id="change-destination-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3>Change Destination</h3>
+        <p>Select a new emergency hospital destination for the ambulance.</p>
+        
+        <div style="margin: 16px 0; position: relative;">
+          <input type="text" id="change-dest-input" placeholder="Search Hospital / Destination" style="width: 100%; height: 44px; border: none; border-radius: 16px; background-color: var(--input-bg); padding-left: 16px; font-size: 14px; font-weight: 500; color: #0d47a1; outline: none;" autocomplete="off" />
+          <!-- Autocomplete dropdown suggestions -->
+          <div id="change-dest-dropdown" class="autocomplete-dropdown hidden" style="top: 48px; border: 1px solid var(--border); background-color: #1e293b; max-height: 200px; width: 100%;">
+            <!-- Recommended Hospitals -->
+            <div class="dropdown-section" id="change-dest-recommended-section" style="display: none;">
+              <div class="section-title">⭐ RECOMMENDED HOSPITALS</div>
+              <div class="dropdown-items" id="change-dest-recommended-items"></div>
+            </div>
+            <!-- Other Search Predictions -->
+            <div class="dropdown-section" id="change-dest-other-section" style="display: none;">
+              <div class="section-title">OTHER SEARCH RESULTS</div>
+              <div class="dropdown-items" id="change-dest-other-items"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <button id="confirm-change-dest-btn" class="modal-confirm-btn" style="flex: 1;" disabled>Confirm</button>
+          <button id="cancel-change-dest-btn" class="modal-confirm-btn" style="flex: 1; background-color: #475569; box-shadow: none;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <a href="/" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </a>
+      <a href="#" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </a>
+      <a href="/" class="nav-item active">
+        <div class="siren-icon-wrapper">
+  <img style="width: 50%;" src="media/light-emergency-on.png" alt="ambu">        </div>
+      </a>
+      <a href="tel:102" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+      </a>
+      <a href="/simulator.html" class="nav-item" title="Simulator Control Panel">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Firebase Web SDK and Polyline Codec CDN -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="https://unpkg.com/@googlemaps/polyline-codec@1.0.28/dist/index.umd.min.js"></script>
+  
+  <script src="js/tracking.js"></script>
+  <script src="js/change-destination.js"></script>
+</body>
+</html>
